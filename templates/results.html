@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Результаты — {{ survey.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-bar-chart me-2"></i>Результаты: {{ survey.title }}</h2>
+        <p class="text-muted mb-0">
+            <i class="bi bi-people me-1"></i>Всего участников: <strong>{{ data.total_responses }}</strong>
+        </p>
+    </div>
+    <a href="{{ url_for('survey_detail', survey_id=survey.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Назад к опросу
+    </a>
+</div>
+
+{% if data.total_responses == 0 %}
+<div class="text-center py-5">
+    <i class="bi bi-emoji-neutral" style="font-size: 4rem; color: #dfe6e9;"></i>
+    <p class="text-muted mt-3">Пока никто не прошёл этот опрос.</p>
+</div>
+{% else %}
+
+<ul class="nav nav-tabs" id="resultsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="aggregate-tab" data-bs-toggle="tab" data-bs-target="#aggregate"
+                type="button" role="tab">
+            <i class="bi bi-pie-chart me-1"></i>Общие результаты
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="individuals-tab" data-bs-toggle="tab" data-bs-target="#individuals"
+                type="button" role="tab">
+            <i class="bi bi-people me-1"></i>Ответы пользователей
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="resultsTabsContent">
+    <div class="tab-pane fade show active" id="aggregate" role="tabpanel">
+        {% for q in data.questions %}
+        {% set q_answers = data.answers.get(q.id, []) %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <span class="badge bg-secondary me-2">{{ loop.index }}</span>
+                {{ q.text }}
+                <span class="text-muted ms-2 small">
+                    <i class="bi bi-chat-dots me-1"></i>{{ q_answers|length }} ответов
+                </span>
+            </div>
+            <div class="card-body">
+                {% if q.type == 'text' %}
+                    {% if q_answers %}
+                    <ul class="list-group list-group-flush">
+                        {% for val in q_answers %}
+                        <li class="list-group-item">
+                            <i class="bi bi-person me-2 text-muted"></i>{{ val }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted"><i class="bi bi-inbox me-1"></i>Нет ответов</p>
+                    {% endif %}
+                {% elif q.type in ('choice', 'multiple') %}
+                    {% set counts = {} %}
+                    {% for val in q_answers %}
+                        {% for v in val.split(', ') %}
+                            {% if v in counts %}
+                                {% set _ = counts.update({v: counts[v] + 1}) %}
+                            {% else %}
+                                {% set _ = counts.update({v: 1}) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                    {% set total_votes = counts.values()|sum %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr><th>Вариант</th><th>Голосов</th><th style="width:50%"></th></tr>
+                            </thead>
+                            <tbody>
+                                {% for opt in q.options or [] %}
+                                {% set count = counts.get(opt, 0) %}
+                                {% set pct = (count / total_votes * 100) if total_votes > 0 else 0 %}
+                                <tr>
+                                    <td class="fw-medium">{{ opt }}</td>
+                                    <td><span class="badge bg-secondary">{{ count }}</span></td>
+                                    <td>
+                                        <div class="progress" style="height: 22px;">
+                                            <div class="progress-bar" role="progressbar"
+                                                 style="width: {{ pct }}%;"
+                                                 aria-valuenow="{{ count }}" aria-valuemin="0"
+                                                 aria-valuemax="{{ total_votes }}">
+                                                {{ '%.0f'|format(pct) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if not q.options %}
+                    <p class="text-muted"><i class="bi bi-inbox me-1"></i>Нет вариантов</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="tab-pane fade" id="individuals" role="tabpanel">
+        {% for ind in individuals %}
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="bi bi-person-circle me-2"></i>User ID: <code>{{ ind.user_id }}</code>
+                </span>
+                <span class="text-muted small">
+                    <i class="bi bi-clock me-1"></i>{{ ind.completed_at }}
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr><th style="width:5%">#</th><th>Вопрос</th><th>Ответ</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for ans in ind.answers %}
+                        <tr>
+                            <td class="text-muted">{{ loop.index }}</td>
+                            <td>{{ ans.question }}</td>
+                            <td class="fw-medium">{{ ans.value }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

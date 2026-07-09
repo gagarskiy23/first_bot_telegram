@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ survey.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-file-text me-2"></i>{{ survey.title }}</h2>
+        {% if survey.description %}
+        <p class="text-muted">{{ survey.description }}</p>
+        {% endif %}
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge {{ 'bg-success' if survey.is_active else 'bg-secondary' }}">
+                <i class="bi bi-{{ 'check-circle' if survey.is_active else 'pause-circle' }} me-1"></i>
+                {{ 'Активен' if survey.is_active else 'Неактивен' }}
+            </span>
+            <span class="text-muted small"><i class="bi bi-question-circle me-1"></i>{{ questions|length }} вопросов</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <form action="{{ url_for('survey_toggle', survey_id=survey.id) }}" method="post" class="d-inline">
+            <button class="btn btn-sm {{ 'btn-warning' if survey.is_active else 'btn-success' }}">
+                <i class="bi bi-{{ 'pause-fill' if survey.is_active else 'play-fill' }} me-1"></i>
+                {{ 'Деактивировать' if survey.is_active else 'Активировать' }}
+            </button>
+        </form>
+        <a href="{{ url_for('survey_edit', survey_id=survey.id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-pencil me-1"></i>Редактировать
+        </a>
+        <a href="{{ url_for('survey_results', survey_id=survey.id) }}" class="btn btn-sm btn-outline-info">
+            <i class="bi bi-bar-chart me-1"></i>Результаты
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-question-circle me-2"></i>Вопросы</span>
+        <span class="badge bg-secondary">{{ questions|length }}</span>
+    </div>
+    <div class="card-body">
+        {% if questions %}
+        {% for q in questions %}
+        <div class="question-card card">
+            <div class="card-body d-flex justify-content-between align-items-start">
+                <div>
+                    <span class="q-type">
+                        <i class="bi bi-{{ 'chat' if q.type == 'text' else 'list-check' }} me-1"></i>
+                        {{ {'text': 'Текст', 'multiple': 'Множественный выбор'}[q.type] }}
+                    </span>
+                    <p class="mb-1 fw-semibold">{{ q.text }}</p>
+                    {% if q.options %}
+                    <div>
+                        {% for opt in q.options %}
+                        <span class="option-item">{{ opt }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <form action="{{ url_for('question_delete', survey_id=survey.id, question_id=q.id) }}" method="post"
+                      onsubmit="return confirm('Удалить вопрос?')" class="d-inline">
+                    <button class="btn btn-sm btn-outline-danger" title="Удалить">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted text-center py-3 mb-0">
+            <i class="bi bi-inbox me-2"></i>Вопросов пока нет.
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+{% if adding_question %}
+<div class="card">
+    <div class="card-header"><i class="bi bi-plus-circle me-2"></i>Добавить вопрос</div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('question_add', survey_id=survey.id) }}">
+            <div class="mb-3">
+                <label for="text" class="form-label">Текст вопроса</label>
+                <input type="text" class="form-control" id="text" name="text"
+                       value="{{ form_text or '' }}" placeholder="Введите вопрос" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Тип вопроса</label>
+                <div class="d-flex gap-3">
+                    {% for val, label in [('text', 'Текст'), ('multiple', 'Несколько вариантов')] %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="type" id="type_{{ val }}" value="{{ val }}"
+                               {{ 'checked' if (form_type or 'text') == val }}>
+                        <label class="form-check-label" for="type_{{ val }}">
+                            <i class="bi bi-{{ 'chat' if val == 'text' else 'list-check' }} me-1"></i>{{ label }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="mb-3" id="options-group">
+                <label for="options" class="form-label">Варианты ответа (по одному на строке)</label>
+                <textarea class="form-control" id="options" name="options" rows="4"
+                          placeholder="Вариант 1&#10;Вариант 2&#10;Вариант 3">{{ form_options or '' }}</textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-plus-lg me-1"></i>Добавить
+                </button>
+                <a href="{{ url_for('survey_detail', survey_id=survey.id) }}" class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('input[name="type"]').forEach(r => {
+    r.addEventListener('change', function() {
+        document.getElementById('options-group').style.display =
+            (this.value === 'multiple') ? 'block' : 'none';
+    });
+});
+document.getElementById('options-group').style.display =
+    (document.querySelector('input[name="type"]:checked')?.value === 'multiple') ? 'block' : 'none';
+</script>
+{% else %}
+<a href="{{ url_for('question_add', survey_id=survey.id) }}" class="btn btn-outline-success">
+    <i class="bi bi-plus-lg me-1"></i>Добавить вопрос
+</a>
+{% endif %}
+{% endblock %}

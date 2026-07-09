@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Администраторы{% endblock %}
+{% block content %}
+<h2><i class="bi bi-shield-lock me-2"></i>Администраторы</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="post" class="row g-2">
+            <div class="col-auto flex-grow-1">
+                <input type="number" class="form-control" name="user_id"
+                       placeholder="Telegram ID пользователя" required>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Добавить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if admin_ids %}
+<div class="card">
+    <ul class="list-group list-group-flush">
+        {% for uid in admin_ids %}
+        <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <span><i class="bi bi-person-badge me-2 text-muted"></i><code>{{ uid }}</code></span>
+            <form action="{{ url_for('admin_remove', user_id=uid) }}" method="post"
+                  onsubmit="return confirm('Удалить администратора {{ uid }}?')" class="d-inline">
+                <button class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-person-x me-1"></i>Удалить
+                </button>
+            </form>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% else %}
+<div class="text-center py-4">
+    <i class="bi bi-shield-exclamation" style="font-size: 3rem; color: #dfe6e9;"></i>
+    <p class="text-muted mt-2">Нет администраторов</p>
+</div>
+{% endif %}
+{% endblock %}

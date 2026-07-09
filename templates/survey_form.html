@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактировать' if survey else 'Создать' }} опрос{% endblock %}
+{% block content %}
+<h2><i class="bi bi-{{ 'pencil-square' if survey else 'plus-circle' }} me-2"></i>
+    {{ 'Редактировать опрос' if survey else 'Создать новый опрос' }}</h2>
+
+<div class="card mt-3">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label for="title" class="form-label">Название опроса</label>
+                <input type="text" class="form-control" id="title" name="title"
+                       value="{{ survey.title if survey else '' }}" placeholder="Например: Оценка качества" required>
+            </div>
+            <div class="mb-3">
+                <label for="description" class="form-label">Описание</label>
+                <textarea class="form-control" id="description" name="description" rows="2"
+                          placeholder="Необязательное описание">{{ survey.description or '' }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label for="completion_message" class="form-label">Сообщение после прохождения</label>
+                <textarea class="form-control" id="completion_message" name="completion_message" rows="2">{{ survey.completion_message or 'Спасибо! Ваши ответы сохранены.' }}</textarea>
+            </div>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-{{ 'check-lg' if survey else 'plus-lg' }} me-1"></i>
+                    {{ 'Сохранить' if survey else 'Создать' }}
+                </button>
+                <a href="{{ url_for('survey_detail', survey_id=survey.id) if survey else url_for('dashboard') }}"
+                   class="btn btn-outline-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

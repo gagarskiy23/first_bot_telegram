@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-grid-3x3-gap me-2"></i>Опросы</h2>
+    <a href="{{ url_for('survey_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Новый опрос
+    </a>
+</div>
+
+{% if results %}
+<div class="row">
+    {% for survey, participants, questions in results %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card dash-card h-100">
+            <div class="card-header">
+                <span class="fw-bold">{{ survey.title }}</span>
+                {% if survey.is_active %}
+                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Активен</span>
+                {% else %}
+                <span class="badge bg-secondary"><i class="bi bi-pause-circle me-1"></i>Неактивен</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if survey.description %}
+                <p class="text-muted mb-3">{{ survey.description }}</p>
+                {% endif %}
+                <div class="row">
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="number">{{ questions|length }}</div>
+                            <div class="label">Вопросов</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="number">{{ participants }}</div>
+                            <div class="label">Прошли</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-card">
+                            <div class="number">{{ survey.question_count }}</div>
+                            <div class="label">Всего</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="{{ url_for('survey_detail', survey_id=survey.id) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye me-1"></i>Подробнее
+                </a>
+                <a href="{{ url_for('survey_results', survey_id=survey.id) }}" class="btn btn-sm btn-outline-info">
+                    <i class="bi bi-bar-chart me-1"></i>Результаты
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i class="bi bi-inbox" style="font-size: 4rem; color: #dfe6e9;"></i>
+    <p class="text-muted mt-3 mb-3">Нет опросов. Создайте первый!</p>
+    <a href="{{ url_for('survey_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Создать опрос
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Survey Bot — Telegram опросы</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg" data-bs-theme="dark" style="background: linear-gradient(135deg, #2ab0ed, #1a6bb0);">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-robot"></i> Survey Bot
+            </a>
+            <div class="ms-auto">
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-box-arrow-in-right"></i> Войти в панель
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold">Telegram опросы<br><span style="color: #1a6bb0;">без лишних усилий</span></h1>
+                <p class="lead mt-3">
+                    Survey Bot — мощный инструмент для создания и проведения опросов прямо в Telegram.
+                    Создавайте анкеты, собирайте ответы и анализируйте результаты в удобной веб-панели.
+                </p>
+                <div class="d-flex gap-3 mt-4">
+                    <a href="https://t.me/survey_gagarskiy_bot" class="btn btn-lg px-4" style="background: #1a6bb0; color: #fff;" target="_blank">
+                        <i class="bi bi-telegram"></i> Открыть бота
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-lg btn-outline-secondary px-4">
+                        <i class="bi bi-grid-3x3-gap"></i> Панель управления
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center py-4">
+                <i class="bi bi-clipboard-data" style="font-size: 12rem; color: #1a6bb0;"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white py-5">
+        <div class="container">
+            <h2 class="text-center mb-4">Возможности</h2>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="bi bi-pencil-square" style="font-size: 2.5rem; color: #1a6bb0;"></i>
+                            <h5 class="card-title mt-3">Создание опросов</h5>
+                            <p class="card-text">Текстовые вопросы, выбор одного или нескольких вариантов — настраивайте любой формат.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="bi bi-bar-chart-line" style="font-size: 2.5rem; color: #1a6bb0;"></i>
+                            <h5 class="card-title mt-3">Анализ результатов</h5>
+                            <p class="card-text">Подробная статистика по каждому опросу в веб-панели управления.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <i class="bi bi-telegram" style="font-size: 2.5rem; color: #1a6bb0;"></i>
+                            <h5 class="card-title mt-3">Работа в Telegram</h5>
+                            <p class="card-text">Полная интеграция с Telegram — бот ведёт диалог с пользователем, собирая ответы.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-4 mt-4" style="background: linear-gradient(135deg, #1a6bb0, #0f4a7a); color: #fff;">
+        <div class="container text-center">
+            <i class="bi bi-robot me-1"></i> Survey Bot — панель управления опросами
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
